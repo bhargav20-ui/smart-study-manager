@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from .forms import RegisterForm, StudyTaskForm
-from .models import ActivityLog, LoginAttempt, StudyTask
+from .models import ActivityLog, FocusSession, LoginAttempt, StudyTask
 
 
 def landing(request):
@@ -155,6 +155,20 @@ def dashboard(request):
         tasks = tasks.order_by("completed", "deadline", "-created_at")
 
     today = timezone.localdate()
+    week_start = timezone.now() - timedelta(days=7)
+    user_focus_sessions = FocusSession.objects.filter(user=request.user)
+    focus_minutes_this_week = (
+        user_focus_sessions.filter(completed_at__gte=week_start)
+        .aggregate(total=Sum("duration_minutes"))["total"]
+        or 0
+    )
+    focus_sessions_this_week = user_focus_sessions.filter(
+        completed_at__gte=week_start
+    ).count()
+    total_focus_minutes = (
+        user_focus_sessions.aggregate(total=Sum("duration_minutes"))["total"]
+        or 0
+    )
     total_tasks = user_tasks.count()
     completed_tasks = user_tasks.filter(completed=True).count()
     pending_tasks = total_tasks - completed_tasks
@@ -188,6 +202,10 @@ def dashboard(request):
         "progress": progress,
         "planned_minutes": planned_minutes,
         "completed_this_week": completed_this_week,
+        "focus_tasks": user_tasks.filter(completed=False).order_by("deadline", "title")[:25],
+        "focus_minutes_this_week": focus_minutes_this_week,
+        "focus_sessions_this_week": focus_sessions_this_week,
+        "total_focus_minutes": total_focus_minutes,
         "query": query,
         "status": status,
         "priority": priority,
@@ -336,12 +354,55 @@ def export_tasks(request):
 
 
 @login_required(login_url="login")
+@require_POST
+def save_focus_session(request):
+    """Record a completed focus session for the authenticated user."""
+    try:
+        duration_minutes = int(request.POST.get("duration_minutes", ""))
+    except (TypeError, ValueError):
+        return JsonResponse({"error": "Enter a valid session duration."}, status=400)
+
+    if not 5 <= duration_minutes <= 180:
+        return JsonResponse(
+            {"error": "Focus sessions must be between 5 and 180 minutes."},
+            status=400,
+        )
+
+    task_id = (request.POST.get("task_id") or "").strip()
+    task = None
+    if task_id:
+        try:
+            task_id = int(task_id)
+        except ValueError:
+            return JsonResponse({"error": "Invalid task selection."}, status=400)
+        task = get_object_or_404(StudyTask, id=task_id, user=request.user)
+
+    session = FocusSession.objects.create(
+        user=request.user,
+        task=task,
+        duration_minutes=duration_minutes,
+    )
+    description = (
+        f"Completed a {duration_minutes}-minute focus session on {task.title}"
+        if task
+        else f"Completed a {duration_minutes}-minute focus session"
+    )
+    ActivityLog.objects.create(user=request.user, action=description)
+    messages.success(request, f"{duration_minutes}-minute focus session saved. Nice work!")
+    return redirect("dashboard")
+
+
+@login_required(login_url="login")
 def profile(request):
     tasks = StudyTask.objects.filter(user=request.user)
     total_tasks = tasks.count()
     completed_tasks = tasks.filter(completed=True).count()
     progress = round((completed_tasks / total_tasks) * 100) if total_tasks else 0
     logs = ActivityLog.objects.filter(user=request.user).order_by("-timestamp")[:10]
+    focus_sessions = FocusSession.objects.filter(user=request.user)
+    focus_minutes = (
+        focus_sessions.aggregate(total=Sum("duration_minutes"))["total"] or 0
+    )
 
     context = {
         "total_tasks": total_tasks,
@@ -349,6 +410,9 @@ def profile(request):
         "pending_tasks": total_tasks - completed_tasks,
         "progress": progress,
         "logs": logs,
+        "focus_minutes": focus_minutes,
+        "focus_session_count": focus_sessions.count(),
+        "recent_focus_sessions": focus_sessions.select_related("task")[:5],
     }
     return render(request, "profile.html", context)
 
