@@ -1,6 +1,6 @@
-# PHAVION Study
+# Smart Study Manager
 
-PHAVION Study (formerly Smart Study Manager) is a full-stack study task management application built with **Python, Django, HTML, CSS, and JavaScript**. It helps students turn a busy workload into a clear plan: organize tasks by subject, set priorities and deadlines, estimate study time, and track progress in one private dashboard.
+Smart Study Manager is a full-stack study task management application built with **Python, Django, HTML, CSS, and JavaScript**. It helps students turn a busy workload into a clear plan: organize tasks by subject, set priorities and deadlines, estimate study time, and track progress in one private dashboard.
 
 **Live demo:** https://smart-study-manager.onrender.com/  
 **Source code:** https://github.com/bhargav20-ui/smart-study-manager
@@ -48,7 +48,7 @@ PHAVION Study (formerly Smart Study Manager) is a full-stack study task manageme
 | Backend | Python, Django |
 | Frontend | HTML5, CSS3, JavaScript |
 | Authentication | Django Authentication and Sessions |
-| Database | SQLite |
+| Database | PostgreSQL in production, SQLite locally |
 | Static files | WhiteNoise |
 | Deployment | Render, Gunicorn |
 | Version control | Git, GitHub |
@@ -187,9 +187,15 @@ python manage.py migrate && gunicorn --bind 0.0.0.0:$PORT config.wsgi:applicatio
 
 The /health/ endpoint checks database connectivity and can be used as the Render health check path.
 
-**Product naming:** The application is branded as PHAVION Study. The GitHub repository slug remains `smart-study-manager` to preserve the existing source URL and deployment connection.
 
-**Database persistence:** SQLite is retained to avoid forcing a paid database service or a complicated migration. On hosting plans with a persistent disk, mount the disk (for example at /var/data) and set \`SQLITE_DATABASE_PATH=/var/data/db.sqlite3\`. Without a persistent disk, SQLite data on an ephemeral filesystem can be lost during replacement or redeployment. For multi-instance production use, migrate to PostgreSQL.
+
+## Keeping accounts across restarts
+
+Use a durable PostgreSQL database in production. Save its TLS connection string as DATABASE_URL in the service environment. Render startup refuses to use the temporary filesystem for accounts. For a single-instance disk installation, SQLITE_DATABASE_PATH must point directly inside a mounted persistent directory. Keep DJANGO_SECRET_KEY stable and private.
+
+Before replacing a live SQLite service, obtain a private verified backup including users and tasks. Pause writes while moving the data. Run migrations on the destination and transfer records with original identifiers and password hashes. Never upload a dump to GitHub. Verify user, task and focus counts and log in with a test account after a full restart. Keep the source backup until verified. An empty destination cannot restore previously erased accounts.
+
+Sign in with a username or an unambiguous email address. Username capitalization is flexible for unique matches. The optional 14-day sign-in applies only to this device. Session expiry does not erase accounts.
 
 ## Author
 

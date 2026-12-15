@@ -1,4 +1,7 @@
 import csv
+import hashlib
+from django.contrib.auth.models import User
+from django.utils.http import url_has_allowed_host_and_scheme
 from datetime import timedelta
 
 from django.contrib import messages
@@ -33,19 +36,36 @@ def health_check(request):
     return JsonResponse({"status": "ok", "service": "smart-study-manager"})
 
 
+def login_name(identifier):
+    """Prefer exact usernames. Never choose arbitrarily between legacy matches."""
+    identifier = User.normalize_username(identifier.strip())
+    if not identifier or len(identifier) > 254:
+        return ""
+    matches = Q(username__iexact=identifier)
+    if "@" in identifier:
+        matches |= Q(email__iexact=identifier)
+    names = list(User.objects.filter(matches).values_list("username", flat=True)[:2])
+    if len(names) == 1:
+        return names[0]
+    return identifier
+
+
 def user_login(request):
     """Authenticate a user and rate-limit failures for a username/IP pair."""
     if request.user.is_authenticated:
         return redirect("dashboard")
 
     if request.method == "POST":
-        username = (request.POST.get("username") or "").strip()
+        username = login_name(request.POST.get("username") or "")
+        throttle_key = username.casefold()
+        if len(throttle_key) > 150:
+            throttle_key = hashlib.sha256(throttle_key.encode()).hexdigest()
         password = request.POST.get("password") or ""
         ip_address = request.META.get("REMOTE_ADDR") or "127.0.0.1"
         lock_window_start = timezone.now() - timedelta(minutes=2)
 
         recent_failures = LoginAttempt.objects.filter(
-            username=username,
+            username=throttle_key,
             ip_address=ip_address,
             success=False,
             timestamp__gte=lock_window_start,
@@ -62,18 +82,26 @@ def user_login(request):
 
         if user is not None:
             login(request, user)
+            if request.POST.get("remember") == "yes":
+                request.session.set_expiry(14 * 24 * 3600)
+            recent_failures.delete()
             LoginAttempt.objects.create(
-                username=username,
+                username=throttle_key,
                 ip_address=ip_address,
                 success=True,
             )
             ActivityLog.objects.create(user=user, action="Signed in")
             messages.success(request, f"Welcome back, {user.username}!")
+            target = request.GET.get("next", "")
+            if target.startswith("/") and url_has_allowed_host_and_scheme(
+                target, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+            ):
+                return redirect(target)
             return redirect("dashboard")
 
         if username:
             LoginAttempt.objects.create(
-                username=username,
+                username=throttle_key,
                 ip_address=ip_address,
                 success=False,
             )

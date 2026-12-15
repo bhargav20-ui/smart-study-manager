@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Sign in · PHAVION Study{% endblock %}
+{% block title %}Sign in · Smart Study Manager{% endblock %}
 {% block content %}
 <section class="auth-layout">
     <div class="auth-intro">
         <p class="eyebrow">WELCOME BACK</p>
-        <h1>Pick up where<br>you left off.</h1>
+        <h1>Pick up where <br>you left off.</h1>
         <p>Your next focused study session starts with a plan.</p>
         <div class="auth-highlight"><span>✓</span> Your tasks stay private to your account.</div>
     </div>
@@ -17,8 +17,8 @@
         <form method="post" data-loading>
             {% csrf_token %}
             <div class="form-field">
-                <label for="username">Username</label>
-                <input class="form-control" id="username" type="text" name="username" placeholder="Your username" autocomplete="username" required autofocus>
+                <label for="username">Username or email</label>
+                <input class="form-control" id="username" type="text" name="username" placeholder="Your username or email" maxlength="254" value="{{ request.POST.username }}" autocapitalize="none" spellcheck="false" autocomplete="username" required autofocus>
             </div>
             <div class="form-field">
                 <label for="password">Password</label>
@@ -27,9 +27,12 @@
                     <button type="button" class="password-toggle" data-password-toggle="password" aria-label="Show password">Show</button>
                 </div>
             </div>
+            <label style="display:flex;gap:.55rem;align-items:center;margin-bottom:1rem">
+                <input type="checkbox" name="remember" value="yes"> Stay signed in for 14 days on this device
+            </label>
             <button type="submit" class="button button-primary button-full">Sign in</button>
         </form>
-        <p class="auth-switch">New to PHAVION Study? <a href="{% url 'register' %}">Create an account</a></p>
+        <p class="auth-switch">New to Smart Study Manager? <a href="{% url 'register' %}">Create an account</a></p>
     </div>
 </section>
 {% endblock %}

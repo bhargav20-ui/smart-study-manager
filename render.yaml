@@ -8,6 +8,8 @@ services:
     healthCheckPath: /health/
     autoDeploy: true
     envVars:
+      - key: DATABASE_URL
+        sync: false
       - key: DJANGO_DEBUG
         value: "False"
       - key: DJANGO_SECRET_KEY
