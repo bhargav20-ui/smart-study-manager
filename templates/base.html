@@ -95,6 +95,115 @@
                     meter.dataset.strength = value.length ? String(score) : "0";
                 });
             }
+
+            const focusTimer = document.querySelector("[data-focus-timer]");
+            if (focusTimer) {
+                const clock = document.getElementById("focus-clock");
+                const status = document.getElementById("focus-status");
+                const startButton = document.getElementById("focus-start");
+                const pauseButton = document.getElementById("focus-pause");
+                const resetButton = document.getElementById("focus-reset");
+                const modeButtons = focusTimer.querySelectorAll("[data-focus-mode]");
+                const taskSelect = document.getElementById("focus-task");
+                const saveForm = document.getElementById("focus-save-form");
+                const durationInput = document.getElementById("focus-duration");
+                const taskInput = document.getElementById("focus-task-id");
+
+                let selectedMinutes = 25;
+                let remainingMilliseconds = selectedMinutes * 60 * 1000;
+                let targetTime = null;
+                let intervalId = null;
+                let isRunning = false;
+                let isFinished = false;
+
+                const renderClock = () => {
+                    const totalSeconds = Math.max(0, Math.ceil(remainingMilliseconds / 1000));
+                    const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+                    const seconds = String(totalSeconds % 60).padStart(2, "0");
+                    clock.textContent = minutes + ":" + seconds;
+                };
+
+                const stopInterval = () => {
+                    if (intervalId !== null) {
+                        window.clearInterval(intervalId);
+                        intervalId = null;
+                    }
+                };
+
+                const completeTimer = () => {
+                    stopInterval();
+                    isRunning = false;
+                    isFinished = true;
+                    remainingMilliseconds = 0;
+                    renderClock();
+                    status.textContent = "Session complete. Take a breath — you earned it.";
+                    startButton.disabled = true;
+                    pauseButton.disabled = true;
+                    startButton.textContent = "Completed";
+                    durationInput.value = String(selectedMinutes);
+                    taskInput.value = taskSelect.value;
+                    saveForm.hidden = false;
+                };
+
+                const tick = () => {
+                    remainingMilliseconds = Math.max(0, targetTime - Date.now());
+                    renderClock();
+                    if (remainingMilliseconds <= 0) completeTimer();
+                };
+
+                const resetTimer = () => {
+                    stopInterval();
+                    isRunning = false;
+                    isFinished = false;
+                    targetTime = null;
+                    remainingMilliseconds = selectedMinutes * 60 * 1000;
+                    saveForm.hidden = true;
+                    startButton.disabled = false;
+                    pauseButton.disabled = true;
+                    startButton.textContent = "Start focus";
+                    status.textContent = "Ready when you are.";
+                    renderClock();
+                };
+
+                modeButtons.forEach((button) => {
+                    button.addEventListener("click", () => {
+                        if (isRunning || isFinished) return;
+                        selectedMinutes = Number(button.dataset.focusMode);
+                        modeButtons.forEach((item) => {
+                            const active = item === button;
+                            item.classList.toggle("is-active", active);
+                            item.setAttribute("aria-pressed", String(active));
+                        });
+                        resetTimer();
+                    });
+                });
+
+                startButton.addEventListener("click", () => {
+                    if (isRunning || isFinished) return;
+                    isRunning = true;
+                    targetTime = Date.now() + remainingMilliseconds;
+                    startButton.disabled = true;
+                    pauseButton.disabled = false;
+                    startButton.textContent = "In focus";
+                    status.textContent = "You're in a focus sprint. Keep going.";
+                    intervalId = window.setInterval(tick, 200);
+                });
+
+                pauseButton.addEventListener("click", () => {
+                    if (!isRunning) return;
+                    remainingMilliseconds = Math.max(0, targetTime - Date.now());
+                    stopInterval();
+                    isRunning = false;
+                    startButton.disabled = false;
+                    pauseButton.disabled = true;
+                    startButton.textContent = "Resume focus";
+                    status.textContent = "Paused. Pick it back up when you're ready.";
+                    renderClock();
+                });
+
+                resetButton.addEventListener("click", resetTimer);
+                renderClock();
+            }
         });
     </script>
     {% block extra_js %}{% endblock %}
