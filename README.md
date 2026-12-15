@@ -25,11 +25,14 @@ PHAVION Study (formerly Smart Study Manager) is a full-stack study task manageme
 - Filter by status, priority, and subject; sort by due date, priority, or creation date.
 - Dashboard cards for total tasks, completed tasks, tasks due within seven days, and overdue tasks.
 - Progress percentage, remaining planned minutes, and weekly completion count.
+- Built-in 25-minute and 50-minute focus sprints with start, pause, resume, and reset controls.
+- Save completed focus sessions against a task or as a general study session.
+- Weekly focus totals, all-time study minutes, and recent session history.
 
 ### Export and profile
 - Export the signed-in user's tasks to CSV for spreadsheet use.
 - CSV export protects against common spreadsheet formula injection.
-- Profile page with account details, personal task totals, progress, and recent activity.
+- Profile page with account details, personal task totals, progress, focus totals, and recent activity.
 - Database-backed /health/ endpoint for deployment health checks.
 
 ### Interface
@@ -154,7 +157,7 @@ python manage.py makemigrations --check --dry-run
 
 GitHub Actions runs the test suite and checks for unapplied model changes on pushes and pull requests to \`main\`.
 
-The tests cover authentication, per-user visibility, task ownership, subject and priority filters, planning field validation, CSV privacy and formula safety, login throttling, and the health endpoint.
+The tests cover authentication, per-user visibility, task ownership, subject and priority filters, planning field validation, CSV privacy and formula safety, login throttling, focus-session ownership and validation, and the health endpoint.
 
 ## Deployment (Render)
 
@@ -183,6 +186,8 @@ python manage.py migrate && gunicorn --bind 0.0.0.0:$PORT config.wsgi:applicatio
 \`\`\`
 
 The /health/ endpoint checks database connectivity and can be used as the Render health check path.
+
+**Product naming:** The application is branded as PHAVION Study. The GitHub repository slug remains `smart-study-manager` to preserve the existing source URL and deployment connection.
 
 **Database persistence:** SQLite is retained to avoid forcing a paid database service or a complicated migration. On hosting plans with a persistent disk, mount the disk (for example at /var/data) and set \`SQLITE_DATABASE_PATH=/var/data/db.sqlite3\`. Without a persistent disk, SQLite data on an ephemeral filesystem can be lost during replacement or redeployment. For multi-instance production use, migrate to PostgreSQL.
 
