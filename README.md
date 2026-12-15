@@ -1,6 +1,6 @@
-# PHAVION Study
+# Smart Study Manager
 
-PHAVION Study (formerly Smart Study Manager) is a full-stack study task management application built with **Python, Django, HTML, CSS, and JavaScript**. It helps students turn a busy workload into a clear plan: organize tasks by subject, set priorities and deadlines, estimate study time, and track progress in one private dashboard.
+Smart Study Manager is a full-stack study task management application built with **Python, Django, HTML, CSS, and JavaScript**. It helps students turn a busy workload into a clear plan: organize tasks by subject, set priorities and deadlines, estimate study time, and track progress in one private dashboard.
 
 **Live demo:** https://smart-study-manager.onrender.com/  
 **Source code:** https://github.com/bhargav20-ui/smart-study-manager
@@ -187,7 +187,7 @@ python manage.py migrate && gunicorn --bind 0.0.0.0:$PORT config.wsgi:applicatio
 
 The /health/ endpoint checks database connectivity and can be used as the Render health check path.
 
-**Product naming:** The application is branded as PHAVION Study. The GitHub repository slug remains `smart-study-manager` to preserve the existing source URL and deployment connection.
+**Product naming:** The application is branded as Smart Study Manager. The GitHub repository slug remains `smart-study-manager` to preserve the existing source URL and deployment connection.
 
 **Database persistence:** SQLite is retained to avoid forcing a paid database service or a complicated migration. On hosting plans with a persistent disk, mount the disk (for example at /var/data) and set \`SQLITE_DATABASE_PATH=/var/data/db.sqlite3\`. Without a persistent disk, SQLite data on an ephemeral filesystem can be lost during replacement or redeployment. For multi-instance production use, migrate to PostgreSQL.
 
