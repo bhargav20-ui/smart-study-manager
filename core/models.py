@@ -66,3 +66,29 @@ class LoginAttempt(models.Model):
     def __str__(self):
         status = "Success" if self.success else "Failed"
         return f"{self.username} - {status} ({self.ip_address}) [{self.timestamp:%H:%M %d-%m-%Y}]"
+
+
+
+class FocusSession(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="focus_sessions")
+    task = models.ForeignKey(
+        StudyTask,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="focus_sessions",
+    )
+    duration_minutes = models.PositiveSmallIntegerField()
+    completed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(
+                fields=["user", "completed_at"],
+                name="focus_user_completed_idx",
+            ),
+        ]
+        ordering = ["-completed_at"]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.duration_minutes} minute focus session"
