@@ -112,7 +112,7 @@
                             </button>
                         </form>
                         <a href="{% url 'edit_task' task.id %}" class="text-action action-edit">Edit</a>
-                        <form method="post" action="{% url 'delete_task' task.id %}" data-confirm="Delete “{{ task.title|escapejs }}”? This cannot be undone.">
+                        <form method="post" action="{% url 'delete_task' task.id %}" data-confirm="Delete this task? This cannot be undone.">
                             {% csrf_token %}
                             <button type="submit" class="text-action action-delete">Delete</button>
                         </form>
