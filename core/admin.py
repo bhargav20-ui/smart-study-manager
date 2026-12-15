@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import ActivityLog, LoginAttempt, StudyTask
+from .models import ActivityLog, FocusSession, LoginAttempt, StudyTask
 
 
 @admin.register(StudyTask)
@@ -26,3 +26,12 @@ class LoginAttemptAdmin(admin.ModelAdmin):
     list_filter = ("success", "is_locked", "timestamp")
     search_fields = ("username", "ip_address")
     readonly_fields = ("username", "ip_address", "success", "timestamp", "is_locked")
+
+
+
+@admin.register(FocusSession)
+class FocusSessionAdmin(admin.ModelAdmin):
+    list_display = ("user", "task", "duration_minutes", "completed_at")
+    list_filter = ("completed_at",)
+    search_fields = ("user__username", "task__title")
+    readonly_fields = ("user", "task", "duration_minutes", "completed_at")
