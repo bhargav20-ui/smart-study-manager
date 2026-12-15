@@ -1,6 +1,6 @@
-# Smart Study Manager
+# PHAVION Study
 
-Smart Study Manager is a full-stack study task management application built with **Python, Django, HTML, CSS, and JavaScript**. It helps students turn a busy workload into a clear plan: organize tasks by subject, set priorities and deadlines, estimate study time, and track progress in one private dashboard.
+PHAVION Study (formerly Smart Study Manager) is a full-stack study task management application built with **Python, Django, HTML, CSS, and JavaScript**. It helps students turn a busy workload into a clear plan: organize tasks by subject, set priorities and deadlines, estimate study time, and track progress in one private dashboard.
 
 **Live demo:** https://smart-study-manager.onrender.com/  
 **Source code:** https://github.com/bhargav20-ui/smart-study-manager
