@@ -1,37 +1,35 @@
 {% extends "base.html" %}
-
+{% block title %}Sign in · Smart Study Manager{% endblock %}
 {% block content %}
-
-<div class="auth-wrapper">
-
-<div class="auth-card">
-
-<h2>Login</h2>
-
-<form method="POST">
-
-    {% csrf_token %}
-
-    <div class="form-group">
-        <input type="text" name="username" placeholder="Username" required>
+<section class="auth-layout">
+    <div class="auth-intro">
+        <p class="eyebrow">WELCOME BACK</p>
+        <h1>Pick up where<br>you left off.</h1>
+        <p>Your next focused study session starts with a plan.</p>
+        <div class="auth-highlight"><span>✓</span> Your tasks stay private to your account.</div>
     </div>
-
-    <div class="form-group password-box">
-        <input type="password" name="password" id="password" placeholder="Password" required>
-        <span class="toggle-password" onclick="togglePassword('password')">👁</span>
+    <div class="auth-card">
+        <div class="auth-card-heading">
+            <span class="auth-icon">↗</span>
+            <h2>Sign in</h2>
+            <p>Enter your details to open your study space.</p>
+        </div>
+        <form method="post" data-loading>
+            {% csrf_token %}
+            <div class="form-field">
+                <label for="username">Username</label>
+                <input class="form-control" id="username" type="text" name="username" placeholder="Your username" autocomplete="username" required autofocus>
+            </div>
+            <div class="form-field">
+                <label for="password">Password</label>
+                <div class="password-input">
+                    <input class="form-control" id="password" type="password" name="password" placeholder="Your password" autocomplete="current-password" required>
+                    <button type="button" class="password-toggle" data-password-toggle="password" aria-label="Show password">Show</button>
+                </div>
+            </div>
+            <button type="submit" class="button button-primary button-full">Sign in</button>
+        </form>
+        <p class="auth-switch">New to Smart Study Manager? <a href="{% url 'register' %}">Create an account</a></p>
     </div>
-
-    <button type="submit" class="primary-btn">Login</button>
-
-</form>
-
-<div class="auth-switch">
-    <span>Don't have an account?</span>
-    <a href="{% url 'register' %}" class="secondary-btn-inline">Register</a>
-</div>
-
-</div>
-
-</div>
-
+</section>
 {% endblock %}
