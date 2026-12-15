@@ -1,209 +1,162 @@
 # Smart Study Manager
 
-Smart Study Manager is a full-stack Django web application designed to help students organize their study tasks and track productivity efficiently.
+Smart Study Manager is a full-stack study task management web application built with **Python, Django, HTML, CSS, and JavaScript**. It helps students create a personal study plan, manage deadlines, and track completed work through an authenticated dashboard.
 
-The application allows users to create, manage, and monitor study tasks with authentication, progress tracking, and a clean dashboard interface.
+**Live demo:** https://smart-study-manager.onrender.com/  
+**Source code:** https://github.com/bhargav20-ui/smart-study-manager
 
-Live Demo: https://smart-study-manager.onrender.com/
+## Features
 
----
+### Account authentication
+- User registration, sign-in, and sign-out using Django's authentication system.
+- Secure password hashing and Django password validation.
+- Session-based authentication and CSRF protection.
+- Activity history for important account and task actions.
 
-# Features
+### Personal task management
+- Create, view, update, complete, reopen, and delete study tasks.
+- Add an optional task description and a due date.
+- Each task is associated with its owner through a Django foreign key.
+- Dashboard queries and task detail actions are restricted to the signed-in user.
+- Task state changes and deletion use POST requests with CSRF tokens.
 
-## Authentication System
-- User registration
-- Secure login and logout
-- Password hashing using Django authentication system
-- Session management
+### Dashboard and productivity
+- Summary cards for total, completed, pending, and overdue tasks.
+- Completion percentage and visual progress indicator.
+- Search tasks by title or description.
+- Filter tasks by all, pending, completed, or overdue status.
+- Profile page with personal statistics and recent activity.
 
-## Task Management
-- Create study tasks
-- Edit existing tasks
-- Mark tasks as completed
-- Delete tasks
-- Deadline tracking
+### Interface
+- Responsive layouts for desktop, tablet, and mobile.
+- Custom HTML templates and CSS styling.
+- JavaScript interactions for password visibility, password strength feedback, form submission feedback, and delete confirmation.
+- Accessible form labels, button states, and empty-state guidance.
 
-## Productivity Tracking
-- Dashboard with task statistics
-- Completion progress percentage
-- Visual progress bar
+## Tech stack
 
-## Search & Filtering
-- Search tasks by title or description
-- Filter tasks by status (completed / pending)
+| Area | Technologies |
+|---|---|
+| Backend | Python, Django |
+| Frontend | HTML5, CSS3, JavaScript |
+| Authentication | Django Authentication and Sessions |
+| Database | SQLite |
+| Static files | WhiteNoise |
+| Deployment | Render, Gunicorn |
+| Version control | Git, GitHub |
 
-## User Experience
-- Landing page
-- Personal dashboard
-- Profile page with user statistics
-- Clean responsive UI using Bootstrap
+## Project structure
 
-## Security
-- CSRF protection
-- Login required for task access
-- User-specific data isolation
-- Secure password storage
-
-## Deployment
-- Deployed on Render
-- Production setup using Gunicorn
-- Static files served with WhiteNoise
-
----
-
-# Tech Stack
-
-## Backend
-- Django
-- Django Authentication System
-- SQLite Database
-
-## Frontend
-- HTML
-- CSS
-- Bootstrap
-- JavaScript
-
-## Deployment & Tools
-- Gunicorn
-- WhiteNoise
-- Render (cloud hosting)
-
-## Development Tools
-- Git
-- GitHub
-- VS Code
-
----
-
-# Project Structure
-
-```
-SmartStudyManager
-│
-├── config
+\`\`\`text
+smart-study-manager/
+├── config/
 │   ├── settings.py
 │   ├── urls.py
 │   └── wsgi.py
-│
-├── core
-│   ├── models.py
-│   ├── views.py
-│   ├── forms.py
+├── core/
+│   ├── migrations/
 │   ├── admin.py
-│   └── urls.py
-│
-├── templates
+│   ├── forms.py
+│   ├── models.py
+│   ├── tests.py
+│   ├── urls.py
+│   └── views.py
+├── static/
+│   └── style.css
+├── templates/
 │   ├── base.html
 │   ├── landing.html
-│   ├── dashboard.html
-│   ├── profile.html
-│   └── registration
-│       └── login.html
-│
-├── static
-│
+│   ├── home.html
+│   ├── login.html
+│   ├── register.html
+│   ├── add_task.html
+│   ├── edit_task.html
+│   └── profile.html
 ├── manage.py
-└── requirements.txt
-```
+├── requirements.txt
+└── README.md
+\`\`\`
 
----
+## Run locally
 
-# Installation (Run Locally)
+### 1. Clone the repository
 
-Clone the repository
-
-```bash
-git clone https://github.com/bhargav20-ui/smart-study-manager/.git
+\`\`\`bash
+git clone https://github.com/bhargav20-ui/smart-study-manager.git
 cd smart-study-manager
-```
+\`\`\`
 
-Create virtual environment
+### 2. Create and activate a virtual environment
 
-```bash
+Windows:
+
+\`\`\`powershell
 python -m venv venv
-```
+venv\\Scripts\\activate
+\`\`\`
 
-Activate virtual environment
+macOS / Linux:
 
-Windows
-```bash
-venv\Scripts\activate
-```
-
-Mac / Linux
-```bash
+\`\`\`bash
+python3 -m venv venv
 source venv/bin/activate
-```
+\`\`\`
 
-Install dependencies
+### 3. Install dependencies and prepare the database
 
-```bash
+\`\`\`bash
 pip install -r requirements.txt
-```
-
-Run migrations
-
-```bash
 python manage.py migrate
-```
+\`\`\`
 
-Create admin user
+### 4. Create an administrator (optional)
 
-```bash
+\`\`\`bash
 python manage.py createsuperuser
-```
+\`\`\`
 
-Run development server
+### 5. Start the development server
 
-```bash
+\`\`\`bash
 python manage.py runserver
-```
+\`\`\`
 
-Open in browser
+Open http://127.0.0.1:8000/ in your browser.
 
-```
-http://127.0.0.1:8000
-```
+## Run tests
 
----
+\`\`\`bash
+python manage.py test core
+\`\`\`
 
-# Usage
+The test suite covers authentication, per-user task visibility, ownership checks, task creation, and POST-only task actions.
 
-1. Register a new user account
-2. Login using your credentials
-3. Create study tasks
-4. Track progress from dashboard
-5. Edit or complete tasks
-6. Monitor statistics in your profile
+## Deployment notes
 
----
+The repository is configured for Render with Gunicorn and WhiteNoise. Set these environment variables in the deployment service:
 
-# Deployment
+| Variable | Example / purpose |
+|---|---|
+| \`DJANGO_DEBUG\` | \`False\` in production |
+| \`DJANGO_SECRET_KEY\` | A unique, private Django secret |
+| \`DJANGO_ALLOWED_HOSTS\` | Your Render hostname, e.g. \`smart-study-manager.onrender.com\` |
+| \`DJANGO_CSRF_TRUSTED_ORIGINS\` | Your HTTPS Render origin, e.g. \`https://smart-study-manager.onrender.com\` |
 
-This project is deployed using **Render**.
+Build command:
 
-Production setup includes:
-- Gunicorn as the WSGI server
-- WhiteNoise for static file handling
-- Production configuration with `DEBUG=False`
+\`\`\`bash
+pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate
+\`\`\`
 
----
+Start command:
 
-# Future Improvements
+\`\`\`bash
+gunicorn config.wsgi:application
+\`\`\`
 
-- REST API using Django REST Framework
-- PostgreSQL database integration
-- Task sharing system
-- Advanced analytics charts
-- Selenium automated testing
-- Dark mode UI
-- Email notification system
+**Database note:** SQLite is retained to keep the existing deployment simple. A SQLite database on an ephemeral hosting filesystem can be lost when the service is replaced or redeployed. Use a persistent disk or migrate to PostgreSQL before relying on the live deployment for long-term task data or multiple application instances.
 
----
+## Author
 
-# Author
-
-Bhargav
-
+**Bhargav**  
 GitHub: https://github.com/bhargav20-ui
