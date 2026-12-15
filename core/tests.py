@@ -72,8 +72,11 @@ class SmartStudyManagerTests(TestCase):
         )
 
         self.assertContains(response, self.task.title)
-        self.assertNotContains(response, "Review DBMS indexing")
-        self.assertNotContains(response, self.other_task.title)
+        visible_titles = list(
+            response.context["tasks"].values_list("title", flat=True)
+        )
+        self.assertEqual(visible_titles, [self.task.title])
+        self.assertNotIn(self.other_task.title, visible_titles)
 
     def test_dashboard_search_includes_subject(self):
         self.client.force_login(self.user)
