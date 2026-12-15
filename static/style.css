@@ -286,7 +286,7 @@ button:disabled { cursor: wait; opacity: .7; }
     margin: 0 0 68px;
     padding: 24px 28px;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 26px;
     border: 1px solid var(--line);
     border-radius: 16px;
@@ -516,6 +516,7 @@ textarea.form-control { min-height: 105px; resize: vertical; }
 
 /* Responsive layout */
 @media (max-width: 850px) {
+    .feature-strip { grid-template-columns: repeat(2, 1fr); }
     .hero { grid-template-columns: 1fr; padding-top: 55px; gap: 34px; }
     .hero-copy { max-width: 650px; }
     .hero-visual { min-height: 390px; }
