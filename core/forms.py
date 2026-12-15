@@ -58,13 +58,27 @@ class RegisterForm(UserCreationForm):
 class StudyTaskForm(forms.ModelForm):
     class Meta:
         model = StudyTask
-        fields = ["title", "description", "deadline"]
+        fields = [
+            "title",
+            "subject",
+            "description",
+            "deadline",
+            "priority",
+            "estimated_minutes",
+        ]
         widgets = {
             "title": forms.TextInput(
                 attrs={
                     "class": "form-control",
                     "placeholder": "e.g. Revise database normalization",
                     "maxlength": 200,
+                }
+            ),
+            "subject": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "e.g. DBMS, DSA, Mathematics",
+                    "maxlength": 80,
                 }
             ),
             "description": forms.Textarea(
@@ -75,11 +89,21 @@ class StudyTaskForm(forms.ModelForm):
                 }
             ),
             "deadline": forms.DateInput(
+                attrs={"class": "form-control", "type": "date"}
+            ),
+            "priority": forms.Select(attrs={"class": "form-control"}),
+            "estimated_minutes": forms.NumberInput(
                 attrs={
                     "class": "form-control",
-                    "type": "date",
+                    "placeholder": "e.g. 45",
+                    "min": 5,
+                    "max": 600,
+                    "step": 5,
                 }
             ),
+        }
+        help_texts = {
+            "estimated_minutes": "Optional. Enter 5–600 minutes.",
         }
 
     def clean_deadline(self):
@@ -87,3 +111,9 @@ class StudyTaskForm(forms.ModelForm):
         if deadline and deadline < timezone.localdate():
             raise forms.ValidationError("Choose today or a future date.")
         return deadline
+
+    def clean_estimated_minutes(self):
+        minutes = self.cleaned_data.get("estimated_minutes")
+        if minutes is not None and not 5 <= minutes <= 600:
+            raise forms.ValidationError("Study time must be between 5 and 600 minutes.")
+        return minutes
