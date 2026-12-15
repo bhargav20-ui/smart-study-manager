@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import ActivityLog, LoginAttempt, StudyTask
+from .models import ActivityLog, FocusSession, LoginAttempt, StudyTask
 
 
 class SmartStudyManagerTests(TestCase):
@@ -224,3 +224,50 @@ class SmartStudyManagerTests(TestCase):
         created = User.objects.get(username="new_student")
         self.assertNotEqual(created.password, "FreshPassword123!")
         self.assertTrue(created.check_password("FreshPassword123!"))
+
+    def test_completed_focus_session_is_saved_for_current_user(self):
+        self.client.force_login(self.user)
+        response = self.client.post(
+            reverse("save_focus_session"),
+            {"duration_minutes": "25", "task_id": str(self.task.id)},
+        )
+        self.assertRedirects(response, reverse("dashboard"))
+        session = FocusSession.objects.get(user=self.user)
+        self.assertEqual(session.task, self.task)
+        self.assertEqual(session.duration_minutes, 25)
+
+    def test_focus_session_rejects_duration_outside_allowed_range(self):
+        self.client.force_login(self.user)
+        response = self.client.post(
+            reverse("save_focus_session"),
+            {"duration_minutes": "181"},
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(FocusSession.objects.filter(user=self.user).exists())
+
+    def test_focus_session_cannot_use_a_task_owned_by_a_different_user(self):
+        self.client.force_login(self.user)
+        response = self.client.post(
+            reverse("save_focus_session"),
+            {"duration_minutes": "25", "task_id": str(self.other_task.id)},
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(FocusSession.objects.filter(user=self.user).exists())
+
+    def test_focus_session_requires_authentication(self):
+        response = self.client.post(
+            reverse("save_focus_session"),
+            {"duration_minutes": "25"},
+        )
+        self.assertRedirects(
+            response,
+            f"{reverse('login')}?next={reverse('save_focus_session')}",
+        )
+
+    def test_user_cannot_delete_a_task_owned_by_a_different_user(self):
+        self.client.force_login(self.user)
+        response = self.client.post(
+            reverse("delete_task", args=[self.other_task.id])
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(StudyTask.objects.filter(id=self.other_task.id).exists())
