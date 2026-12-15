@@ -58,6 +58,13 @@ class SmartStudyManagerTests(TestCase):
         self.assertNotContains(response, self.other_task.title)
 
     def test_dashboard_filters_by_subject_and_priority(self):
+        StudyTask.objects.create(
+            user=self.user,
+            title="Review DBMS indexing",
+            subject="DBMS",
+            deadline=timezone.localdate() + timedelta(days=4),
+            priority=StudyTask.PRIORITY_LOW,
+        )
         self.client.force_login(self.user)
         response = self.client.get(
             reverse("dashboard"),
@@ -65,6 +72,7 @@ class SmartStudyManagerTests(TestCase):
         )
 
         self.assertContains(response, self.task.title)
+        self.assertNotContains(response, "Review DBMS indexing")
         self.assertNotContains(response, self.other_task.title)
 
     def test_dashboard_search_includes_subject(self):
