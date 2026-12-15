@@ -34,6 +34,31 @@
         </section>
     </div>
 
+
+    <section class="focus-history-section">
+        <div class="section-heading">
+            <div><p class="eyebrow">TIME YOU INVESTED</p><h2>Focus sessions</h2></div>
+        </div>
+        <div class="focus-history-card">
+            <div class="focus-history-summary">
+                <div><strong>{{ focus_minutes }}</strong><span>Total focus minutes</span></div>
+                <div><strong>{{ focus_session_count }}</strong><span>Sessions completed</span></div>
+            </div>
+            <div class="focus-history-list">
+                {% for session in recent_focus_sessions %}
+                    <div class="focus-history-item">
+                        <span class="activity-dot" aria-hidden="true"></span>
+                        <span class="focus-history-task">{{ session.task.title|default:"General study session" }}</span>
+                        <strong>{{ session.duration_minutes }} min</strong>
+                        <time datetime="{{ session.completed_at|date:'c' }}">{{ session.completed_at|date:"M j · g:i A" }}</time>
+                    </div>
+                {% empty %}
+                    <p class="focus-history-empty">Your completed focus sessions will appear here.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
     <section class="activity-section">
         <div class="section-heading">
             <div><p class="eyebrow">THE LITTLE WINS</p><h2>Recent activity</h2></div>
