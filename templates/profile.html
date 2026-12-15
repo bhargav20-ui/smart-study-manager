@@ -1,68 +1,54 @@
 {% extends "base.html" %}
-
+{% block title %}Profile · Smart Study Manager{% endblock %}
 {% block content %}
+<section class="profile-page">
+    <div class="dashboard-heading">
+        <div>
+            <p class="eyebrow">YOUR ACCOUNT</p>
+            <h1>Profile & activity</h1>
+            <p class="subheading">A look at your study journey so far.</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="button button-secondary">Back to dashboard</a>
+    </div>
 
-<div style="max-width:700px;margin:40px auto;">
+    <div class="profile-grid">
+        <section class="profile-card">
+            <div class="profile-avatar">{{ request.user.username|first|upper }}</div>
+            <h2>{{ request.user.get_full_name|default:request.user.username }}</h2>
+            <p class="profile-email">{{ request.user.email|default:"No email added" }}</p>
+            <div class="profile-divider"></div>
+            <div class="profile-detail"><span>Username</span><strong>{{ request.user.username }}</strong></div>
+            <div class="profile-detail"><span>Member since</span><strong>{{ request.user.date_joined|date:"F Y" }}</strong></div>
+        </section>
 
-<!-- PROFILE CARD -->
-<div style="background:white;padding:25px;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,0.05);margin-bottom:30px;">
+        <section class="profile-card">
+            <p class="eyebrow">YOUR PROGRESS</p>
+            <h2>Consistency looks good on you.</h2>
+            <div class="profile-progress-value">{{ progress }}%</div>
+            <div class="progress-track"><div class="progress-value" style="width: {{ progress }}%"></div></div>
+            <div class="profile-stats">
+                <div><strong>{{ total_tasks }}</strong><span>Total tasks</span></div>
+                <div><strong>{{ completed_tasks }}</strong><span>Completed</span></div>
+                <div><strong>{{ pending_tasks }}</strong><span>Pending</span></div>
+            </div>
+        </section>
+    </div>
 
-<h2 style="margin-bottom:15px;">Profile</h2>
-
-<h3 style="margin-bottom:5px;">{{ user.username }}</h3>
-
-<p style="color:#666;margin-bottom:20px;">
-{{ user.email }}
-</p>
-
-<hr style="margin-bottom:20px;">
-
-<p><strong>Total Tasks:</strong> {{ total_tasks }}</p>
-
-<p><strong>Completed Tasks:</strong> {{ completed_tasks }}</p>
-
-<p><strong>Progress:</strong> {{ progress }}%</p>
-
-<!-- Progress Bar -->
-<div style="background:#e5e7eb;height:10px;border-radius:6px;margin-top:10px;margin-bottom:20px;">
-    <div style="width:{{ progress }}%;background:#2563eb;height:10px;border-radius:6px;"></div>
-</div>
-
-<p style="font-size:14px;color:#777;">
-Member since: {{ user.date_joined|date:"F Y" }}
-</p>
-
-</div>
-
-<!-- 🔥 ACTIVITY LOG SECTION -->
-<div style="background:white;padding:20px;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,0.05);">
-
-<h3 style="margin-bottom:15px;">Recent Activity</h3>
-
-<div>
-
-{% for log in logs %}
-
-<div style="padding:10px 12px;margin-bottom:10px;border-radius:6px;background:#f9fafb;display:flex;justify-content:space-between;align-items:center;">
-
-<span>🔹 {{ log.action }}</span>
-
-<small style="color:#666;">
-{{ log.timestamp|date:"H:i d-m-Y" }}
-</small>
-
-</div>
-
-{% empty %}
-
-<p style="color:#666;">No activity yet</p>
-
-{% endfor %}
-
-</div>
-
-</div>
-
-</div>
-
+    <section class="activity-section">
+        <div class="section-heading">
+            <div><p class="eyebrow">THE LITTLE WINS</p><h2>Recent activity</h2></div>
+        </div>
+        <div class="activity-list">
+            {% for log in logs %}
+                <div class="activity-item">
+                    <span class="activity-dot" aria-hidden="true"></span>
+                    <span class="activity-action">{{ log.action }}</span>
+                    <time datetime="{{ log.timestamp|date:'c' }}">{{ log.timestamp|date:"M j, Y · g:i A" }}</time>
+                </div>
+            {% empty %}
+                <div class="empty-state compact-empty"><h3>No activity just yet</h3><p>Your study actions will show up here.</p></div>
+            {% endfor %}
+        </div>
+    </section>
+</section>
 {% endblock %}
