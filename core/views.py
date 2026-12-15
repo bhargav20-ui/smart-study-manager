@@ -1,12 +1,15 @@
+import csv
 from datetime import timedelta
 
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.db.models import Q
+from django.db import connection
+from django.db.models import Case, IntegerField, Q, Sum, Value, When
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from .forms import RegisterForm, StudyTaskForm
 from .models import ActivityLog, LoginAttempt, StudyTask
@@ -19,19 +22,31 @@ def landing(request):
     return render(request, "landing.html")
 
 
+def health_check(request):
+    """Lightweight readiness endpoint for the hosting platform."""
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+            cursor.fetchone()
+    except Exception:
+        return JsonResponse({"status": "unhealthy"}, status=503)
+    return JsonResponse({"status": "ok", "service": "smart-study-manager"})
+
+
 def user_login(request):
-    """Authenticate a user and record the sign-in attempt."""
+    """Authenticate a user and rate-limit failures for a username/IP pair."""
     if request.user.is_authenticated:
         return redirect("dashboard")
 
     if request.method == "POST":
         username = (request.POST.get("username") or "").strip()
         password = request.POST.get("password") or ""
-        ip_address = request.META.get("REMOTE_ADDR") or "0.0.0.0"
+        ip_address = request.META.get("REMOTE_ADDR") or "127.0.0.1"
         lock_window_start = timezone.now() - timedelta(minutes=2)
 
         recent_failures = LoginAttempt.objects.filter(
             username=username,
+            ip_address=ip_address,
             success=False,
             timestamp__gte=lock_window_start,
         )
@@ -39,7 +54,7 @@ def user_login(request):
         if recent_failures.count() >= 5:
             messages.error(
                 request,
-                "Too many unsuccessful attempts. Please try again in two minutes.",
+                "Too many unsuccessful attempts from this device. Try again in two minutes.",
             )
             return render(request, "login.html")
 
@@ -52,10 +67,7 @@ def user_login(request):
                 ip_address=ip_address,
                 success=True,
             )
-            ActivityLog.objects.create(
-                user=user,
-                action="Signed in",
-            )
+            ActivityLog.objects.create(user=user, action="Signed in")
             messages.success(request, f"Welcome back, {user.username}!")
             return redirect("dashboard")
 
@@ -65,7 +77,6 @@ def user_login(request):
                 ip_address=ip_address,
                 success=False,
             )
-
         messages.error(request, "Invalid username or password.")
 
     return render(request, "login.html")
@@ -92,16 +103,21 @@ def register(request):
 
 @login_required(login_url="login")
 def dashboard(request):
-    """Show only the signed-in user's tasks and progress."""
+    """Show the signed-in user's study tasks, summary metrics, and filters."""
     user_tasks = StudyTask.objects.filter(user=request.user)
     tasks = user_tasks
 
     query = (request.GET.get("q") or "").strip()
     status = request.GET.get("status", "all")
+    priority = request.GET.get("priority", "all")
+    subject = (request.GET.get("subject") or "").strip()
+    sort = request.GET.get("sort", "deadline")
 
     if query:
         tasks = tasks.filter(
-            Q(title__icontains=query) | Q(description__icontains=query)
+            Q(title__icontains=query)
+            | Q(subject__icontains=query)
+            | Q(description__icontains=query)
         )
 
     if status == "completed":
@@ -110,26 +126,81 @@ def dashboard(request):
         tasks = tasks.filter(completed=False)
     elif status == "overdue":
         tasks = tasks.filter(completed=False, deadline__lt=timezone.localdate())
+    elif status != "all":
+        status = "all"
 
+    valid_priorities = dict(StudyTask.PRIORITY_CHOICES)
+    if priority in valid_priorities:
+        tasks = tasks.filter(priority=priority)
+    else:
+        priority = "all"
+
+    if subject:
+        tasks = tasks.filter(subject=subject)
+
+    if sort == "priority":
+        priority_rank = Case(
+            When(priority=StudyTask.PRIORITY_HIGH, then=Value(0)),
+            When(priority=StudyTask.PRIORITY_MEDIUM, then=Value(1)),
+            default=Value(2),
+            output_field=IntegerField(),
+        )
+        tasks = tasks.annotate(priority_rank=priority_rank).order_by(
+            "completed", "priority_rank", "deadline"
+        )
+    elif sort == "newest":
+        tasks = tasks.order_by("completed", "-created_at")
+    else:
+        sort = "deadline"
+        tasks = tasks.order_by("completed", "deadline", "-created_at")
+
+    today = timezone.localdate()
     total_tasks = user_tasks.count()
     completed_tasks = user_tasks.filter(completed=True).count()
     pending_tasks = total_tasks - completed_tasks
     overdue_tasks = user_tasks.filter(
         completed=False,
-        deadline__lt=timezone.localdate(),
+        deadline__lt=today,
+    ).count()
+    due_soon_tasks = user_tasks.filter(
+        completed=False,
+        deadline__gte=today,
+        deadline__lte=today + timedelta(days=7),
     ).count()
     progress = round((completed_tasks / total_tasks) * 100) if total_tasks else 0
+    planned_minutes = (
+        user_tasks.filter(completed=False).aggregate(total=Sum("estimated_minutes"))["total"]
+        or 0
+    )
+    completed_this_week = user_tasks.filter(
+        completed=True,
+        completed_at__gte=timezone.now() - timedelta(days=7),
+    ).count()
 
     context = {
-        "tasks": tasks.order_by("completed", "deadline", "-created_at"),
+        "tasks": tasks,
+        "task_count": tasks.count(),
         "total_tasks": total_tasks,
         "completed_tasks": completed_tasks,
         "pending_tasks": pending_tasks,
         "overdue_tasks": overdue_tasks,
+        "due_soon_tasks": due_soon_tasks,
         "progress": progress,
+        "planned_minutes": planned_minutes,
+        "completed_this_week": completed_this_week,
         "query": query,
         "status": status,
-        "today": timezone.localdate(),
+        "priority": priority,
+        "subject": subject,
+        "sort": sort,
+        "priority_choices": StudyTask.PRIORITY_CHOICES,
+        "subject_options": (
+            user_tasks.exclude(subject="")
+            .values_list("subject", flat=True)
+            .distinct()
+            .order_by("subject")
+        ),
+        "today": today,
     }
     return render(request, "home.html", context)
 
@@ -222,6 +293,46 @@ def toggle_task(request, task_id):
         "Task marked as complete." if task.completed else "Task moved back to pending.",
     )
     return redirect("dashboard")
+
+
+def _safe_csv_cell(value):
+    """Prefix spreadsheet formula characters to prevent CSV formula injection."""
+    text = "" if value is None else str(value)
+    if text.lstrip(" \t\r\n")[:1] in {"=", "+", "-", "@"}:
+        return "'" + text
+    return text
+
+
+@login_required(login_url="login")
+@require_GET
+def export_tasks(request):
+    """Export only the current user's tasks to a spreadsheet-friendly CSV."""
+    tasks = StudyTask.objects.filter(user=request.user).order_by("deadline", "title")
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="smart-study-manager-tasks.csv"'
+    response.write("\ufeff")
+    writer = csv.writer(response)
+    writer.writerow(
+        ["Title", "Subject", "Description", "Deadline", "Priority", "Estimated minutes", "Status", "Created at", "Completed at"]
+    )
+
+    for task in tasks:
+        writer.writerow(
+            [
+                _safe_csv_cell(task.title),
+                _safe_csv_cell(task.subject),
+                _safe_csv_cell(task.description),
+                task.deadline.isoformat(),
+                task.get_priority_display(),
+                task.estimated_minutes or "",
+                "Completed" if task.completed else "Pending",
+                timezone.localtime(task.created_at).isoformat(),
+                timezone.localtime(task.completed_at).isoformat() if task.completed_at else "",
+            ]
+        )
+
+    ActivityLog.objects.create(user=request.user, action="Exported study tasks to CSV")
+    return response
 
 
 @login_required(login_url="login")
