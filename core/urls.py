@@ -17,4 +17,5 @@ urlpatterns = [
     path("delete/<int:task_id>/", views.delete_task, name="delete_task"),
     path("toggle/<int:task_id>/", views.toggle_task, name="toggle_task"),
     path("export/csv/", views.export_tasks, name="export_tasks"),
+    path("focus/save/", views.save_focus_session, name="save_focus_session"),
 ]
