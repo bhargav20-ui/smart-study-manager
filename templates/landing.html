@@ -1,71 +1,36 @@
 {% extends "base.html" %}
-
+{% block title %}Smart Study Manager · Study with intention{% endblock %}
 {% block content %}
+<section class="hero">
+    <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> BUILT FOR BETTER STUDY HABITS</p>
+        <h1>Less overwhelm.<br><span>More progress.</span></h1>
+        <p class="hero-description">Bring your study tasks, deadlines, and daily goals into one calm, focused space. Plan what matters and keep moving forward.</p>
+        <div class="hero-actions">
+            <a href="{% url 'register' %}" class="button button-primary">Get started <span aria-hidden="true">→</span></a>
+            <a href="{% url 'login' %}" class="button button-secondary">I already have an account</a>
+        </div>
+        <div class="hero-proof"><span class="proof-check">✓</span> Personal task tracking <span class="proof-separator">·</span> Simple progress insights</div>
+    </div>
+    <div class="hero-visual" aria-label="Illustration of a study task dashboard">
+        <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+        <div class="preview-card">
+            <div class="preview-top"><span class="preview-label">YOUR STUDY PLAN</span><span class="preview-live">● TODAY</span></div>
+            <h3>A focused day</h3>
+            <p class="preview-subtitle">Small steps, steady momentum.</p>
+            <div class="preview-progress-row"><span>Weekly progress</span><strong>72%</strong></div>
+            <div class="progress-track"><div class="progress-value" style="width:72%"></div></div>
+            <div class="preview-task done"><span class="preview-check">✓</span><span><strong>Review data structures</strong><small>Completed</small></span><span class="preview-tag">Done</span></div>
+            <div class="preview-task"><span class="preview-empty-check"></span><span><strong>Practice SQL queries</strong><small>Today · 45 min</small></span></div>
+            <div class="preview-task"><span class="preview-empty-check"></span><span><strong>Revise operating systems</strong><small>Tomorrow</small></span></div>
+        </div>
+        <div class="floating-note"><span>✦</span><div><strong>Keep your streak going</strong><small>One task at a time.</small></div></div>
+    </div>
+</section>
 
-<div class="landing">
-
-<h1>Smart Study Manager</h1>
-
-<p style="max-width:520px;margin:12px auto;color:#555;">
-Stay organized, track your study goals, and manage your tasks efficiently.
-Smart Study Manager helps you focus on what matters most.
-</p>
-
-<div class="landing-buttons" style="margin-top:30px;">
-
-<!-- ✅ FIXED LOGIN BUTTON -->
-<a href="{% url 'login' %}"
-class="primary-btn"
-style="width:auto;padding:10px 22px;">
-Login
-</a>
-
-<!-- ✅ FIXED REGISTER BUTTON -->
-<a href="{% url 'register' %}"
-class="secondary-btn"
-style="width:auto;padding:10px 22px;">
-Create Account
-</a>
-
-</div>
-
-
-<div style="margin-top:60px;display:flex;justify-content:center;gap:35px;flex-wrap:wrap;max-width:850px;margin-left:auto;margin-right:auto;">
-
-<div style="background:white;padding:20px;border-radius:10px;width:220px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
-
-<h3 style="margin-bottom:8px;">Task Management</h3>
-
-<p style="font-size:14px;color:#666;">
-Create, edit, and organize your study tasks easily.
-</p>
-
-</div>
-
-
-<div style="background:white;padding:20px;border-radius:10px;width:220px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
-
-<h3 style="margin-bottom:8px;">Progress Tracking</h3>
-
-<p style="font-size:14px;color:#666;">
-Monitor your completed tasks and stay productive.
-</p>
-
-</div>
-
-
-<div style="background:white;padding:20px;border-radius:10px;width:220px;box-shadow:0 2px 8px rgba(0,0,0,0.05);">
-
-<h3 style="margin-bottom:8px;">Deadlines</h3>
-
-<p style="font-size:14px;color:#666;">
-Stay on schedule and complete tasks before deadlines.
-</p>
-
-</div>
-
-</div>
-
-</div>
-
+<section class="feature-strip">
+    <article><span class="feature-icon">✎</span><div><h3>Organize tasks</h3><p>Create, update, and manage your study list.</p></div></article>
+    <article><span class="feature-icon">◷</span><div><h3>Own your deadlines</h3><p>Keep due dates visible and actionable.</p></div></article>
+    <article><span class="feature-icon">↗</span><div><h3>Track progress</h3><p>See completed work and what's next.</p></div></article>
+</section>
 {% endblock %}
