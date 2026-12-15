@@ -1,40 +1,37 @@
 {% extends "base.html" %}
-
+{% block title %}Edit task · Smart Study Manager{% endblock %}
 {% block content %}
-
-<div class="auth-wrapper">
-
-<div class="auth-card">
-
-<h2>Edit Task</h2>
-
-<form method="post">
-
-{% csrf_token %}
-
-<div class="form-group">
-<label>Title</label>
-{{ form.title }}
-</div>
-
-<div class="form-group">
-<label>Description</label>
-{{ form.description }}
-</div>
-
-<div class="form-group">
-<label>Deadline</label>
-{{ form.deadline }}
-</div>
-
-<button type="submit" class="primary-btn">
-Update Task
-</button>
-
-</form>
-
-</div>
-
-</div>
-
+<section class="form-page">
+    <a href="{% url 'dashboard' %}" class="back-link">← Back to dashboard</a>
+    <div class="form-page-heading">
+        <p class="eyebrow">MAKE AN ADJUSTMENT</p>
+        <h1>Edit your task</h1>
+        <p>Update the details and keep your study plan on track.</p>
+    </div>
+    <div class="form-card">
+        <form method="post" data-loading>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="form-field">
+                <label for="{{ form.title.id_for_label }}">Task title</label>
+                {{ form.title }}
+                {% for error in form.title.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.description.id_for_label }}">Description <span class="optional-label">Optional</span></label>
+                {{ form.description }}
+                {% for error in form.description.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-field">
+                <label for="{{ form.deadline.id_for_label }}">Deadline</label>
+                {{ form.deadline }}
+                {% for error in form.deadline.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-actions">
+                <a href="{% url 'dashboard' %}" class="button button-ghost">Cancel</a>
+                <button type="submit" class="button button-primary">Save changes</button>
+            </div>
+        </form>
+    </div>
+</section>
 {% endblock %}
