@@ -10,7 +10,7 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="studytask",
             name="subject",
-            field=models.CharField(blank=True, max_length=80),
+            field=models.CharField(blank=True, default="", max_length=80),
         ),
         migrations.AddField(
             model_name="studytask",
