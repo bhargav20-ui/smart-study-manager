@@ -18,14 +18,32 @@
                 {% for error in form.title.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
             </div>
             <div class="form-field">
+                <label for="{{ form.subject.id_for_label }}">Subject or course <span class="optional-label">Optional</span></label>
+                {{ form.subject }}
+                {% for error in form.subject.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="form-field">
                 <label for="{{ form.description.id_for_label }}">Description <span class="optional-label">Optional</span></label>
                 {{ form.description }}
                 {% for error in form.description.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
             </div>
+            <div class="form-two-column">
+                <div class="form-field">
+                    <label for="{{ form.deadline.id_for_label }}">Deadline</label>
+                    {{ form.deadline }}
+                    {% for error in form.deadline.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="form-field">
+                    <label for="{{ form.priority.id_for_label }}">Priority</label>
+                    {{ form.priority }}
+                    {% for error in form.priority.errors %}<p class="field-error\">{{ error }}</p>{% endfor %}
+                </div>
+            </div>
             <div class="form-field">
-                <label for="{{ form.deadline.id_for_label }}">Deadline</label>
-                {{ form.deadline }}
-                {% for error in form.deadline.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                <label for="{{ form.estimated_minutes.id_for_label }}">Estimated study time <span class="optional-label">Optional · minutes</span></label>
+                {{ form.estimated_minutes }}
+                {% for error in form.estimated_minutes.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                <p class="help-note">Use 5–600 minutes, or leave blank.</p>
             </div>
             <div class="form-actions">
                 <a href="{% url 'dashboard' %}" class="button button-ghost">Cancel</a>
