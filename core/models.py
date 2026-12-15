@@ -12,9 +12,9 @@ class StudyTask(models.Model):
         (PRIORITY_HIGH, "High"),
     ]
 
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="study_tasks")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, )
     title = models.CharField(max_length=200)
-    subject = models.CharField(max_length=80, blank=True)
+    subject = models.CharField(max_length=80, blank=True, default="")
     description = models.TextField(blank=True)
     deadline = models.DateField()
     priority = models.CharField(
@@ -40,12 +40,10 @@ class StudyTask(models.Model):
 
 
 class ActivityLog(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="study_activity")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, )
     action = models.CharField(max_length=255)
     timestamp = models.DateTimeField(auto_now_add=True)
 
-    class Meta:
-        ordering = ["-timestamp"]
 
     def __str__(self):
         return f"{self.user.username} - {self.action} ({self.timestamp:%H:%M %d-%m-%Y})"
